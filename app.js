@@ -161,6 +161,8 @@ const INVENTORY = [
   }
 ];
 
+const WHATSAPP_NUMBER = "2348109615982";
+
 const CATEGORIES = [
   "All Items",
   "Kitchen & Cooling",
@@ -364,6 +366,9 @@ function openModal(itemId) {
   modalNotes.textContent = item.notes;
   copyToast.textContent = "";
 
+  const waText = `Hello PeaceTech Declutter Home, I am interested in the "${item.title}". Please share the price and pickup location.`;
+  modalWhatsappBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waText)}`;
+
   updateModalSaveBtn();
   updateModalImage();
   modalBackdrop.classList.add("open");
@@ -423,11 +428,19 @@ function updateSavedUI() {
     `;
     copySavedBtn.disabled = true;
     clearSavedBtn.disabled = true;
+    whatsappSavedBtn.style.pointerEvents = "none";
+    whatsappSavedBtn.style.opacity = "0.5";
+    whatsappSavedBtn.href = "#";
     return;
   }
 
   copySavedBtn.disabled = false;
   clearSavedBtn.disabled = false;
+  whatsappSavedBtn.style.pointerEvents = "auto";
+  whatsappSavedBtn.style.opacity = "1";
+  const titles = savedItems.map((i) => i.title);
+  const waMsg = `Hello PeaceTech Declutter Home, I am interested in these items:\n- ${titles.join("\n- ")}\nPlease share prices and pickup details.`;
+  whatsappSavedBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMsg)}`;
 
   savedListEl.innerHTML = savedItems
     .map(
