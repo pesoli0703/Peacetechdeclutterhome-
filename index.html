@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PeaceTech Declutter Home — Quality Pre-Loved Home Items</title>
+  <meta name="description" content="Browse quality pre-loved appliances, refrigerators, freezers, furniture, electronics, and household essentials from PeaceTech Declutter Home." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark">PT</span>
+        <span class="brand-text">
+          <span class="brand-name">PeaceTech Declutter Home</span>
+          <span class="brand-tagline">Quality Pre-Loved Appliances &amp; Furniture</span>
+        </span>
+      </a>
+      <nav class="nav-links">
+        <a href="#catalog">Catalog</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <a href="#catalog" class="btn btn-primary btn-sm">Browse Items</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <div>
+          <span class="hero-badge">Lagos Declutter &amp; Resale</span>
+          <h1>Quality Pre-Loved Home Essentials, Ready for Pickup</h1>
+          <p>
+            From Haier Thermocool freezers and Hisense refrigerators to Chesterfield sofas, beds, AC units, and electronics — every item is photographed clearly so you know exactly what you are getting.
+          </p>
+          <div class="hero-actions">
+            <a href="#catalog" class="btn btn-accent">Explore All Items</a>
+            <a href="#how-it-works" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);">How to Order</a>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-card">
+            <strong id="itemCount">16</strong>
+            <span>Listed Unique Items</span>
+          </div>
+          <div class="stat-card">
+            <strong>5</strong>
+            <span>Home Categories</span>
+          </div>
+          <div class="stat-card">
+            <strong>100%</strong>
+            <span>Real Item Photos</span>
+          </div>
+          <div class="stat-card">
+            <strong>Direct</strong>
+            <span>Inspect Before Pickup</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalog" class="catalog-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Available Inventory</h2>
+            <p id="resultsCount">Showing 16 of 16 items</p>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div id="categoryFilters" class="filter-pills"></div>
+          <div class="search-wrap">
+            <span class="search-icon">&#128269;</span>
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Search freezers, sofa, TV, AC..."
+              aria-label="Search inventory"
+            />
+          </div>
+        </div>
+
+        <div id="productGrid" class="product-grid"></div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="steps-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>How It Works</h2>
+            <p>Simple, transparent process from browsing to pickup.</p>
+          </div>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3>Browse Real Photos</h3>
+            <p>Filter by category or search for the appliance, bed, sofa, or device you need. Click any item for a larger view.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h3>Copy Inquiry &amp; Ask Price</h3>
+            <p>Click "View &amp; Inquire" to copy a ready-made inquiry message for the item and reach out to confirm price and availability.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3>Inspect &amp; Pick Up</h3>
+            <p>Test working appliances and inspect furniture in person before completing payment and arranging delivery or pickup.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact" class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>PeaceTech Declutter Home</strong>
+        <p>Clean, honest listings for pre-loved household items.</p>
+      </div>
+      <div class="footer-links">
+        &copy; 2026 PeaceTech Declutter Home &middot; All items subject to availability.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Item Detail Modal -->
+  <div id="itemModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <button id="modalClose" class="modal-close" aria-label="Close modal">&times;</button>
+      <div class="modal-media">
+        <img id="modalImg" src="" alt="" />
+        <div id="modalThumbs" class="modal-thumbs" style="display:none;"></div>
+      </div>
+      <div class="modal-content">
+        <div class="modal-meta">
+          <span id="modalCategory" class="badge badge-category"></span>
+          <span id="modalCondition" class="badge badge-status"></span>
+        </div>
+        <h3 id="modalTitle"></h3>
+        <p id="modalDesc" style="font-size:0.92rem; color:var(--text-muted);"></p>
+        <div id="modalNotes" class="modal-notes"></div>
+        <div class="modal-actions">
+          <button id="modalCopyBtn" class="btn btn-primary">Copy Inquiry Message</button>
+          <div id="copyToast" class="copy-toast"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
