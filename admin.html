@@ -164,6 +164,11 @@
               <input type="text" id="itemPrice" class="form-input" placeholder="e.g. ₦250,000" />
             </div>
             <div class="form-group">
+              <label for="itemImageFile">Upload Photo (auto-resized &amp; compressed)</label>
+              <input type="file" id="itemImageFile" class="form-input" accept="image/*" />
+              <div id="resizeInfo" style="font-size:0.78rem; color:var(--text-muted); min-height:16px;"></div>
+            </div>
+            <div class="form-group">
               <label for="itemImages">Image URL(s) (comma separated)</label>
               <input type="text" id="itemImages" class="form-input" placeholder="images/item.jpg or https://..." />
             </div>

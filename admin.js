@@ -20,6 +20,8 @@ const itemTitleInput = document.getElementById("itemTitle");
 const itemCategoryInput = document.getElementById("itemCategory");
 const itemConditionInput = document.getElementById("itemCondition");
 const itemPriceInput = document.getElementById("itemPrice");
+const itemImageFileInput = document.getElementById("itemImageFile");
+const resizeInfo = document.getElementById("resizeInfo");
 const itemImagesInput = document.getElementById("itemImages");
 const itemDescriptionInput = document.getElementById("itemDescription");
 const itemNotesInput = document.getElementById("itemNotes");
@@ -147,10 +149,62 @@ function renderTable() {
   });
 }
 
+function resizeImageToDataUrl(file, maxSize = 1200, quality = 0.8) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxSize || height > maxSize) {
+          if (width >= height) {
+            height = Math.round((height * maxSize) / width);
+            width = maxSize;
+          } else {
+            width = Math.round((width * maxSize) / height);
+            height = maxSize;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL("image/jpeg", quality);
+        resolve({ dataUrl, width, height });
+      };
+      img.onerror = () => reject(new Error("Could not read image"));
+      img.src = e.target.result;
+    };
+    reader.onerror = () => reject(new Error("Failed to load file"));
+    reader.readAsDataURL(file);
+  });
+}
+
+if (itemImageFileInput) {
+  itemImageFileInput.addEventListener("change", async () => {
+    const file = itemImageFileInput.files && itemImageFileInput.files[0];
+    if (!file) return;
+    resizeInfo.textContent = "Resizing & compressing...";
+    try {
+      const origKB = Math.round(file.size / 1024);
+      const { dataUrl, width, height } = await resizeImageToDataUrl(file, 1200, 0.8);
+      const newKB = Math.round((dataUrl.length * 0.75) / 1024);
+      itemImagesInput.value = itemImagesInput.value.trim()
+        ? `${itemImagesInput.value.trim()}, ${dataUrl}`
+        : dataUrl;
+      resizeInfo.textContent = `Resized to ${width}×${height} (${origKB} KB → ~${newKB} KB)`;
+    } catch (err) {
+      resizeInfo.textContent = "Error: " + err.message;
+    }
+  });
+}
+
 function resetForm() {
   formHeading.textContent = "Add New Item";
   itemForm.reset();
   itemIdInput.value = "";
+  if (resizeInfo) resizeInfo.textContent = "";
   cancelEditBtn.style.display = "none";
 }
 
