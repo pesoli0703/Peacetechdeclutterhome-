@@ -220,6 +220,7 @@ const modalTitle = document.getElementById("modalTitle");
 const modalDesc = document.getElementById("modalDesc");
 const modalNotes = document.getElementById("modalNotes");
 const modalCopyBtn = document.getElementById("modalCopyBtn");
+const modalWhatsappBtn = document.getElementById("modalWhatsappBtn");
 const modalSaveBtn = document.getElementById("modalSaveBtn");
 const copyToast = document.getElementById("copyToast");
 
@@ -229,6 +230,7 @@ const savedDrawer = document.getElementById("savedDrawer");
 const closeSavedBtn = document.getElementById("closeSavedBtn");
 const savedListEl = document.getElementById("savedList");
 const copySavedBtn = document.getElementById("copySavedBtn");
+const whatsappSavedBtn = document.getElementById("whatsappSavedBtn");
 const clearSavedBtn = document.getElementById("clearSavedBtn");
 const savedToast = document.getElementById("savedToast");
 
