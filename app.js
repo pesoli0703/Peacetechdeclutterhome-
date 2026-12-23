@@ -319,9 +319,9 @@ function renderGrid() {
           <h3 class="card-title">${item.title}</h3>
           <p class="card-desc">${item.description}</p>
           <div class="card-footer">
-            <span class="price-label">Ask for price</span>
+            <span class="price-label">${item.price ? item.price : "Ask for price"}</span>
             <button type="button" class="btn btn-primary btn-sm" data-open="${item.id}">
-              View Details
+              ${item.condition === "Sold" ? "Sold" : "View Details"}
             </button>
           </div>
         </div>
@@ -524,3 +524,23 @@ sortSelect.addEventListener("change", (e) => {
 renderFilters();
 renderGrid();
 updateSavedUI();
+
+// Hydrate live inventory from Supabase (falls back gracefully to built-in INVENTORY above)
+if (window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
+  fetch(`${window.SUPABASE_URL}/rest/v1/declutter_items?select=*&order=sort_order.asc,created_at.desc`, {
+    headers: {
+      apikey: window.SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${window.SUPABASE_ANON_KEY}`
+    }
+  })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((rows) => {
+      if (Array.isArray(rows) && rows.length > 0) {
+        INVENTORY.splice(0, INVENTORY.length, ...rows);
+        renderFilters();
+        renderGrid();
+        updateSavedUI();
+      }
+    })
+    .catch(() => {});
+}

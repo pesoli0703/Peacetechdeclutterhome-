@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — PeaceTech Declutter Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .admin-wrap { padding: 40px 0 80px; }
+    .login-card {
+      max-width: 420px;
+      margin: 60px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 36px 30px;
+      box-shadow: var(--shadow-md);
+    }
+    .login-card h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    .login-card p { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 22px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+    .form-textarea { min-height: 76px; resize: vertical; }
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .admin-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-xs);
+    }
+    .admin-stat strong { display: block; font-size: 1.65rem; font-family: "Plus Jakarta Sans", sans-serif; color: var(--primary); }
+    .admin-stat span { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-xs);
+    }
+    .panel h2 { font-size: 1.12rem; margin-bottom: 14px; }
+    .admin-table-wrap { overflow-x: auto; }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .admin-table th, .admin-table td {
+      padding: 12px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .admin-table th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .thumb-sm { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: var(--surface-subtle); }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge-sold { background: #fee2e2; color: #b91c1c; }
+    .status-msg { font-size: 0.83rem; font-weight: 600; min-height: 20px; margin-top: 8px; }
+    .status-msg.ok { color: var(--success); }
+    .status-msg.err { color: var(--danger); }
+    @media (max-width: 960px) {
+      .admin-grid { grid-template-columns: 1fr; }
+      .admin-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">PT</span>
+        <span class="brand-text">
+          <span class="brand-name">PeaceTech Admin</span>
+          <span class="brand-tagline">Live Inventory Manager</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <a href="index.html" class="btn btn-outline btn-sm">View Storefront</a>
+        <button type="button" id="logoutBtn" class="btn btn-primary btn-sm" style="display:none;">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-wrap">
+    <!-- Login View -->
+    <section id="loginView" class="login-card">
+      <h1>Admin Sign In</h1>
+      <p>Sign in with your Supabase Auth email and password to manage live inventory.</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" class="form-input" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="form-input" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+        <div id="loginMsg" class="status-msg err"></div>
+      </form>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="dashboardView" style="display:none;">
+      <div class="admin-stats">
+        <div class="admin-stat"><strong id="statTotal">0</strong><span>Total Items</span></div>
+        <div class="admin-stat"><strong id="statAvailable">0</strong><span>Available</span></div>
+        <div class="admin-stat"><strong id="statSold">0</strong><span>Sold</span></div>
+        <div class="admin-stat"><strong id="statPriced">0</strong><span>With Price Set</span></div>
+      </div>
+
+      <div class="admin-grid">
+        <div class="panel">
+          <h2 id="formHeading">Add New Item</h2>
+          <form id="itemForm">
+            <input type="hidden" id="itemId" />
+            <div class="form-group">
+              <label for="itemTitle">Title *</label>
+              <input type="text" id="itemTitle" class="form-input" placeholder="e.g. Samsung 43-inch Smart TV" required />
+            </div>
+            <div class="form-group">
+              <label for="itemCategory">Category *</label>
+              <select id="itemCategory" class="form-select" required>
+                <option value="Kitchen & Cooling">Kitchen & Cooling</option>
+                <option value="Laundry & Home">Laundry & Home</option>
+                <option value="Furniture & Beds">Furniture & Beds</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="itemCondition">Status *</label>
+              <select id="itemCondition" class="form-select">
+                <option value="Available">Available</option>
+                <option value="Sold">Sold</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="itemPrice">Price (optional)</label>
+              <input type="text" id="itemPrice" class="form-input" placeholder="e.g. ₦250,000" />
+            </div>
+            <div class="form-group">
+              <label for="itemImages">Image URL(s) (comma separated)</label>
+              <input type="text" id="itemImages" class="form-input" placeholder="images/item.jpg or https://..." />
+            </div>
+            <div class="form-group">
+              <label for="itemDescription">Description</label>
+              <textarea id="itemDescription" class="form-textarea" placeholder="Short description of the item..."></textarea>
+            </div>
+            <div class="form-group">
+              <label for="itemNotes">Extra Notes</label>
+              <input type="text" id="itemNotes" class="form-input" placeholder="e.g. Ready for inspection" />
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="submit" id="saveItemBtn" class="btn btn-primary" style="flex:1;">Save Item</button>
+              <button type="button" id="cancelEditBtn" class="btn btn-outline" style="display:none;">Cancel</button>
+            </div>
+            <div id="formMsg" class="status-msg"></div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>All Listings</h2>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Photo</th>
+                  <th>Item</th>
+                  <th>Status</th>
+                  <th>Price</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
