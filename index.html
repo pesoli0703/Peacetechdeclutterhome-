@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PeaceTech Declutter Home — Quality Pre-Loved Home Items</title>
+  <title>PeaceTech Declutter Home — Curated Pre-Loved Home Essentials</title>
   <meta name="description" content="Browse quality pre-loved appliances, refrigerators, freezers, furniture, electronics, and household essentials from PeaceTech Declutter Home." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -14,7 +17,7 @@
         <span class="brand-mark">PT</span>
         <span class="brand-text">
           <span class="brand-name">PeaceTech Declutter Home</span>
-          <span class="brand-tagline">Quality Pre-Loved Appliances &amp; Furniture</span>
+          <span class="brand-tagline">Pre-Loved Appliances &amp; Furniture</span>
         </span>
       </a>
       <nav class="nav-links">
@@ -22,7 +25,13 @@
         <a href="#how-it-works">How It Works</a>
         <a href="#contact">Contact</a>
       </nav>
-      <a href="#catalog" class="btn btn-primary btn-sm">Browse Items</a>
+      <div class="header-actions">
+        <button type="button" id="openSavedBtn" class="saved-btn" aria-label="Open saved items">
+          <span>Shortlist</span>
+          <span id="savedCount" class="saved-count">0</span>
+        </button>
+        <a href="#catalog" class="btn btn-primary btn-sm">Browse</a>
+      </div>
     </div>
   </header>
 
@@ -30,32 +39,80 @@
     <section class="hero">
       <div class="container hero-inner">
         <div>
-          <span class="hero-badge">Lagos Declutter &amp; Resale</span>
-          <h1>Quality Pre-Loved Home Essentials, Ready for Pickup</h1>
-          <p>
-            From Haier Thermocool freezers and Hisense refrigerators to Chesterfield sofas, beds, AC units, and electronics — every item is photographed clearly so you know exactly what you are getting.
+          <span class="hero-badge"><span class="hero-dot"></span> Lagos Declutter &amp; Resale</span>
+          <h1>Quality Pre-Loved Home Finds, Ready for a New Home</h1>
+          <p class="hero-lead">
+            Carefully photographed freezers, Hisense refrigerators, Chesterfield sofas, beds, AC units, and electronics. Save your favorites to a shortlist and inquire in one click.
           </p>
           <div class="hero-actions">
             <a href="#catalog" class="btn btn-accent">Explore All Items</a>
-            <a href="#how-it-works" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);">How to Order</a>
+            <a href="#how-it-works" class="btn btn-ghost">How to Order</a>
+          </div>
+          <div class="hero-meta-row">
+            <div class="hero-meta-item">
+              <strong id="itemCount">16</strong>
+              <span>Unique Listings</span>
+            </div>
+            <div class="hero-meta-item">
+              <strong>5</strong>
+              <span>Home Categories</span>
+            </div>
+            <div class="hero-meta-item">
+              <strong>100%</strong>
+              <span>Real Photos</span>
+            </div>
           </div>
         </div>
-        <div class="hero-stats">
-          <div class="stat-card">
-            <strong id="itemCount">16</strong>
-            <span>Listed Unique Items</span>
+
+        <div class="hero-collage">
+          <div class="collage-tile">
+            <img src="images/chesterfield-sofa-set.jpg" alt="Grey Velvet Chesterfield Sofa Set" />
+            <span class="collage-label">Chesterfield Sofa</span>
           </div>
-          <div class="stat-card">
-            <strong>5</strong>
-            <span>Home Categories</span>
+          <div class="collage-tile offset">
+            <img src="images/haier-chest-freezer.jpg" alt="Haier Thermocool Chest Freezer" />
+            <span class="collage-label">Haier Freezer</span>
           </div>
-          <div class="stat-card">
-            <strong>100%</strong>
-            <span>Real Item Photos</span>
+          <div class="collage-tile">
+            <img src="images/hisense-red-fridge.jpg" alt="Hisense Red Top-Mount Fridge" />
+            <span class="collage-label">Hisense Fridge</span>
           </div>
-          <div class="stat-card">
-            <strong>Direct</strong>
-            <span>Inspect Before Pickup</span>
+          <div class="collage-tile offset">
+            <img src="images/smart-led-tv.jpg" alt="Smart LED Flat-Screen TV" />
+            <span class="collage-label">Smart LED TV</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust-strip">
+      <div class="container trust-grid">
+        <div class="trust-item">
+          <div class="trust-icon">&#128247;</div>
+          <div>
+            <strong>Real Item Photos</strong>
+            <span>No stock images used</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon">&#9825;</div>
+          <div>
+            <strong>Smart Shortlist</strong>
+            <span>Save multiple items to ask</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon">&#128269;</div>
+          <div>
+            <strong>Inspect First</strong>
+            <span>Test before you pick up</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon">&#9889;</div>
+          <div>
+            <strong>Fast Inquiry</strong>
+            <span>One-click message copy</span>
           </div>
         </div>
       </div>
@@ -65,23 +122,32 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <h2>Available Inventory</h2>
+            <span class="section-eyebrow">Curated Inventory</span>
+            <h2>Available Items</h2>
             <p id="resultsCount">Showing 16 of 16 items</p>
           </div>
         </div>
 
-        <div class="controls-bar">
-          <div id="categoryFilters" class="filter-pills"></div>
-          <div class="search-wrap">
-            <span class="search-icon">&#128269;</span>
-            <input
-              type="search"
-              id="searchInput"
-              class="search-input"
-              placeholder="Search freezers, sofa, TV, AC..."
-              aria-label="Search inventory"
-            />
+        <div class="controls-panel">
+          <div class="controls-top">
+            <div class="search-wrap">
+              <span class="search-icon">&#128269;</span>
+              <input
+                type="search"
+                id="searchInput"
+                class="search-input"
+                placeholder="Search freezers, sofa, TV, AC, mattress..."
+                aria-label="Search inventory"
+              />
+            </div>
+            <select id="sortSelect" class="sort-select" aria-label="Sort items">
+              <option value="featured">Sort: Featured</option>
+              <option value="az">Name: A to Z</option>
+              <option value="za">Name: Z to A</option>
+              <option value="category">By Category</option>
+            </select>
           </div>
+          <div id="categoryFilters" class="filter-pills"></div>
         </div>
 
         <div id="productGrid" class="product-grid"></div>
@@ -92,25 +158,26 @@
       <div class="container">
         <div class="section-header">
           <div>
+            <span class="section-eyebrow">Simple Process</span>
             <h2>How It Works</h2>
-            <p>Simple, transparent process from browsing to pickup.</p>
+            <p>From browsing real photos to picking up your item.</p>
           </div>
         </div>
         <div class="steps-grid">
           <div class="step-card">
             <div class="step-num">1</div>
-            <h3>Browse Real Photos</h3>
-            <p>Filter by category or search for the appliance, bed, sofa, or device you need. Click any item for a larger view.</p>
+            <h3>Browse &amp; Shortlist</h3>
+            <p>Filter by category, search by keyword, and tap the heart icon on any item you want to save to your shortlist.</p>
           </div>
           <div class="step-card">
             <div class="step-num">2</div>
-            <h3>Copy Inquiry &amp; Ask Price</h3>
-            <p>Click "View &amp; Inquire" to copy a ready-made inquiry message for the item and reach out to confirm price and availability.</p>
+            <h3>Copy Your Inquiry</h3>
+            <p>Open an item or your Shortlist drawer to copy a ready-made inquiry message with one click and confirm price and availability.</p>
           </div>
           <div class="step-card">
             <div class="step-num">3</div>
             <h3>Inspect &amp; Pick Up</h3>
-            <p>Test working appliances and inspect furniture in person before completing payment and arranging delivery or pickup.</p>
+            <p>Test working appliances and inspect furniture in person before completing payment and arranging pickup or delivery.</p>
           </div>
         </div>
       </div>
@@ -121,7 +188,7 @@
     <div class="container footer-inner">
       <div class="footer-brand">
         <strong>PeaceTech Declutter Home</strong>
-        <p>Clean, honest listings for pre-loved household items.</p>
+        <p>Honest listings for pre-loved appliances, furniture, and home electronics.</p>
       </div>
       <div class="footer-links">
         &copy; 2026 PeaceTech Declutter Home &middot; All items subject to availability.
@@ -132,7 +199,7 @@
   <!-- Item Detail Modal -->
   <div id="itemModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
-      <button id="modalClose" class="modal-close" aria-label="Close modal">&times;</button>
+      <button type="button" id="modalClose" class="modal-close" aria-label="Close modal">&times;</button>
       <div class="modal-media">
         <img id="modalImg" src="" alt="" />
         <div id="modalThumbs" class="modal-thumbs" style="display:none;"></div>
@@ -143,12 +210,29 @@
           <span id="modalCondition" class="badge badge-status"></span>
         </div>
         <h3 id="modalTitle"></h3>
-        <p id="modalDesc" style="font-size:0.92rem; color:var(--text-muted);"></p>
+        <p id="modalDesc" style="font-size:0.91rem; color:var(--text-muted);"></p>
         <div id="modalNotes" class="modal-notes"></div>
         <div class="modal-actions">
-          <button id="modalCopyBtn" class="btn btn-primary">Copy Inquiry Message</button>
+          <button type="button" id="modalCopyBtn" class="btn btn-primary">Copy Inquiry Message</button>
+          <button type="button" id="modalSaveBtn" class="btn btn-outline">Save to Shortlist</button>
           <div id="copyToast" class="copy-toast"></div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Shortlist Drawer -->
+  <div id="savedDrawer" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="Saved shortlist">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h3>Your Shortlist</h3>
+        <button type="button" id="closeSavedBtn" class="btn btn-outline btn-sm">&times; Close</button>
+      </div>
+      <div id="savedList" class="drawer-body"></div>
+      <div class="drawer-footer">
+        <button type="button" id="copySavedBtn" class="btn btn-primary">Copy Combined Inquiry</button>
+        <button type="button" id="clearSavedBtn" class="btn btn-outline btn-sm">Clear Shortlist</button>
+        <div id="savedToast" class="copy-toast"></div>
       </div>
     </div>
   </div>
