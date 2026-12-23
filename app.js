@@ -147,7 +147,7 @@ const INVENTORY = [
     images: ["images/infinix-x6852-back.jpg", "images/infinix-x6852-front.jpg"],
     description:
       "Dark grey Infinix X6852 smartphone with 256GB storage + 8GB RAM, 108MP Super Zoom camera module, clean front display, and included white charging adapter and cable.",
-    notes: "Front and back photos included — click to switch views."
+    notes: "Front and back photos included — click the thumbnails to switch views."
   },
   {
     id: "treadle-sewing-machine",
@@ -172,12 +172,41 @@ const CATEGORIES = [
 
 let activeCategory = "All Items";
 let searchQuery = "";
+let sortBy = "featured";
 let currentModalItem = null;
 let currentModalImageIdx = 0;
+
+let savedIds = [];
+try {
+  savedIds = JSON.parse(localStorage.getItem("pt_saved_items") || "[]");
+} catch (_) {
+  savedIds = [];
+}
+
+function persistSaved() {
+  try {
+    localStorage.setItem("pt_saved_items", JSON.stringify(savedIds));
+  } catch (_) {}
+  updateSavedUI();
+}
+
+function toggleSaved(id) {
+  if (savedIds.includes(id)) {
+    savedIds = savedIds.filter((x) => x !== id);
+  } else {
+    savedIds.push(id);
+  }
+  persistSaved();
+  renderGrid();
+  if (currentModalItem && currentModalItem.id === id) {
+    updateModalSaveBtn();
+  }
+}
 
 const filterContainer = document.getElementById("categoryFilters");
 const gridContainer = document.getElementById("productGrid");
 const searchInput = document.getElementById("searchInput");
+const sortSelect = document.getElementById("sortSelect");
 const itemCountEl = document.getElementById("itemCount");
 const resultsCountEl = document.getElementById("resultsCount");
 
@@ -191,14 +220,29 @@ const modalTitle = document.getElementById("modalTitle");
 const modalDesc = document.getElementById("modalDesc");
 const modalNotes = document.getElementById("modalNotes");
 const modalCopyBtn = document.getElementById("modalCopyBtn");
+const modalSaveBtn = document.getElementById("modalSaveBtn");
 const copyToast = document.getElementById("copyToast");
+
+const openSavedBtn = document.getElementById("openSavedBtn");
+const savedCountEl = document.getElementById("savedCount");
+const savedDrawer = document.getElementById("savedDrawer");
+const closeSavedBtn = document.getElementById("closeSavedBtn");
+const savedListEl = document.getElementById("savedList");
+const copySavedBtn = document.getElementById("copySavedBtn");
+const clearSavedBtn = document.getElementById("clearSavedBtn");
+const savedToast = document.getElementById("savedToast");
+
+function getCategoryCount(cat) {
+  if (cat === "All Items") return INVENTORY.length;
+  return INVENTORY.filter((item) => item.category === cat).length;
+}
 
 function renderFilters() {
   filterContainer.innerHTML = "";
   CATEGORIES.forEach((cat) => {
     const btn = document.createElement("button");
     btn.className = `pill ${cat === activeCategory ? "active" : ""}`;
-    btn.textContent = cat;
+    btn.innerHTML = `${cat} <span class="pill-count">${getCategoryCount(cat)}</span>`;
     btn.addEventListener("click", () => {
       activeCategory = cat;
       renderFilters();
@@ -209,9 +253,9 @@ function renderFilters() {
 }
 
 function getFilteredItems() {
-  return INVENTORY.filter((item) => {
+  const q = searchQuery.trim().toLowerCase();
+  const list = INVENTORY.filter((item) => {
     const matchesCat = activeCategory === "All Items" || item.category === activeCategory;
-    const q = searchQuery.trim().toLowerCase();
     const matchesQuery =
       !q ||
       item.title.toLowerCase().includes(q) ||
@@ -219,11 +263,21 @@ function getFilteredItems() {
       item.category.toLowerCase().includes(q);
     return matchesCat && matchesQuery;
   });
+
+  if (sortBy === "az") {
+    list.sort((a, b) => a.title.localeCompare(b.title));
+  } else if (sortBy === "za") {
+    list.sort((a, b) => b.title.localeCompare(a.title));
+  } else if (sortBy === "category") {
+    list.sort((a, b) => a.category.localeCompare(b.category) || a.title.localeCompare(b.title));
+  }
+
+  return list;
 }
 
 function renderGrid() {
   const items = getFilteredItems();
-  itemCountEl.textContent = INVENTORY.length;
+  if (itemCountEl) itemCountEl.textContent = INVENTORY.length;
   resultsCountEl.textContent = `Showing ${items.length} of ${INVENTORY.length} items`;
 
   if (items.length === 0) {
@@ -237,14 +291,21 @@ function renderGrid() {
   }
 
   gridContainer.innerHTML = items
-    .map(
-      (item) => `
+    .map((item) => {
+      const isSaved = savedIds.includes(item.id);
+      return `
       <article class="card">
         <div class="card-media" data-open="${item.id}">
           <img src="${item.images[0]}" alt="${item.title}" loading="lazy" />
-          <div class="badge-row">
+          <div class="card-top-bar">
             <span class="badge badge-category">${item.category}</span>
-            <span class="badge badge-status">${item.condition}</span>
+            <button
+              type="button"
+              class="heart-btn ${isSaved ? "saved" : ""}"
+              data-save="${item.id}"
+              aria-label="${isSaved ? "Remove from shortlist" : "Save to shortlist"}"
+              title="${isSaved ? "Saved" : "Save item"}"
+            >${isSaved ? "&#9829;" : "&#9825;"}</button>
           </div>
           ${
             item.images.length > 1
@@ -257,22 +318,35 @@ function renderGrid() {
           <p class="card-desc">${item.description}</p>
           <div class="card-footer">
             <span class="price-label">Ask for price</span>
-            <button class="btn btn-primary btn-sm" data-open="${item.id}">
-              View &amp; Inquire
+            <button type="button" class="btn btn-primary btn-sm" data-open="${item.id}">
+              View Details
             </button>
           </div>
         </div>
       </article>
-    `
-    )
+    `;
+    })
     .join("");
+
+  gridContainer.querySelectorAll("[data-save]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleSaved(btn.getAttribute("data-save"));
+    });
+  });
 
   gridContainer.querySelectorAll("[data-open]").forEach((el) => {
     el.addEventListener("click", () => {
-      const id = el.getAttribute("data-open");
-      openModal(id);
+      openModal(el.getAttribute("data-open"));
     });
   });
+}
+
+function updateModalSaveBtn() {
+  if (!currentModalItem) return;
+  const isSaved = savedIds.includes(currentModalItem.id);
+  modalSaveBtn.textContent = isSaved ? "Saved in Shortlist" : "Save to Shortlist";
+  modalSaveBtn.className = isSaved ? "btn btn-outline" : "btn btn-outline";
 }
 
 function openModal(itemId) {
@@ -288,6 +362,7 @@ function openModal(itemId) {
   modalNotes.textContent = item.notes;
   copyToast.textContent = "";
 
+  updateModalSaveBtn();
   updateModalImage();
   modalBackdrop.classList.add("open");
   document.body.style.overflow = "hidden";
@@ -329,23 +404,108 @@ function closeModal() {
   document.body.style.overflow = "";
 }
 
+function updateSavedUI() {
+  savedCountEl.textContent = savedIds.length;
+  savedToast.textContent = "";
+
+  const savedItems = savedIds
+    .map((id) => INVENTORY.find((i) => i.id === id))
+    .filter(Boolean);
+
+  if (savedItems.length === 0) {
+    savedListEl.innerHTML = `
+      <div class="empty-state" style="padding:36px 16px;">
+        <p><strong>Your shortlist is empty.</strong></p>
+        <p style="margin-top:6px; font-size:0.84rem;">Tap the heart icon on any item to save it here and copy one combined inquiry.</p>
+      </div>
+    `;
+    copySavedBtn.disabled = true;
+    clearSavedBtn.disabled = true;
+    return;
+  }
+
+  copySavedBtn.disabled = false;
+  clearSavedBtn.disabled = false;
+
+  savedListEl.innerHTML = savedItems
+    .map(
+      (item) => `
+      <div class="saved-item">
+        <img src="${item.images[0]}" alt="${item.title}" />
+        <div class="saved-item-info">
+          <strong>${item.title}</strong>
+          <span>${item.category}</span>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" data-remove="${item.id}">&times;</button>
+      </div>
+    `
+    )
+    .join("");
+
+  savedListEl.querySelectorAll("[data-remove]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      toggleSaved(btn.getAttribute("data-remove"));
+    });
+  });
+}
+
+function copyText(text, toastEl, successMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      toastEl.textContent = successMsg;
+    });
+  } else {
+    toastEl.textContent = text;
+  }
+}
+
 modalCloseBtn.addEventListener("click", closeModal);
 modalBackdrop.addEventListener("click", (e) => {
   if (e.target === modalBackdrop) closeModal();
 });
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeModal();
+modalSaveBtn.addEventListener("click", () => {
+  if (currentModalItem) toggleSaved(currentModalItem.id);
 });
-
 modalCopyBtn.addEventListener("click", () => {
   if (!currentModalItem) return;
   const text = `Hello PeaceTech Declutter Home, I am interested in the "${currentModalItem.title}". Please share the price and pickup location.`;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(() => {
-      copyToast.textContent = "Inquiry message copied! Paste it in WhatsApp or DM.";
-    });
-  } else {
-    copyToast.textContent = "Item: " + currentModalItem.title;
+  copyText(text, copyToast, "Inquiry copied! Paste it in WhatsApp or DM.");
+});
+
+openSavedBtn.addEventListener("click", () => {
+  updateSavedUI();
+  savedDrawer.classList.add("open");
+  document.body.style.overflow = "hidden";
+});
+closeSavedBtn.addEventListener("click", () => {
+  savedDrawer.classList.remove("open");
+  document.body.style.overflow = "";
+});
+savedDrawer.addEventListener("click", (e) => {
+  if (e.target === savedDrawer) {
+    savedDrawer.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+});
+copySavedBtn.addEventListener("click", () => {
+  const titles = savedIds
+    .map((id) => INVENTORY.find((i) => i.id === id)?.title)
+    .filter(Boolean);
+  if (titles.length === 0) return;
+  const msg = `Hello PeaceTech Declutter Home, I am interested in these items:\n- ${titles.join("\n- ")}\nPlease share prices and pickup details.`;
+  copyText(msg, savedToast, "Shortlist inquiry copied!");
+});
+clearSavedBtn.addEventListener("click", () => {
+  savedIds = [];
+  persistSaved();
+  renderGrid();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closeModal();
+    savedDrawer.classList.remove("open");
+    document.body.style.overflow = "";
   }
 });
 
@@ -354,5 +514,11 @@ searchInput.addEventListener("input", (e) => {
   renderGrid();
 });
 
+sortSelect.addEventListener("change", (e) => {
+  sortBy = e.target.value;
+  renderGrid();
+});
+
 renderFilters();
 renderGrid();
+updateSavedUI();
