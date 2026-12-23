@@ -250,7 +250,37 @@
     </div>
   </div>
 
+  <!-- AI Receptionist Widget -->
+  <button type="button" id="aiChatToggle" class="ai-chat-toggle" aria-label="Open AI Receptionist">
+    AI Receptionist
+  </button>
+
+  <div id="aiChatPanel" class="ai-chat-panel" role="dialog" aria-label="AI Receptionist chat">
+    <div class="ai-chat-header">
+      <div>
+        <strong>PeaceTech Receptionist</strong>
+        <span>Ask about items, prices &amp; pickup</span>
+      </div>
+      <button type="button" id="aiChatClose" class="ai-chat-close" aria-label="Close chat">&times;</button>
+    </div>
+    <div id="aiChatMessages" class="ai-chat-messages">
+      <div class="ai-msg assistant">
+        Hi! I'm the <strong>PeaceTech Declutter Home</strong> receptionist. Ask me about any available appliance, furniture, or inspection details.
+      </div>
+    </div>
+    <div class="ai-quick-row">
+      <button type="button" class="ai-quick-btn" data-ai-prompt="What freezers are available?">Freezers</button>
+      <button type="button" class="ai-quick-btn" data-ai-prompt="What furniture do you have?">Furniture</button>
+      <button type="button" class="ai-quick-btn" data-ai-prompt="How do I inspect and pick up?">Pickup Info</button>
+    </div>
+    <form id="aiChatForm" class="ai-chat-form">
+      <input type="text" id="aiChatInput" class="ai-chat-input" placeholder="Ask about an item..." autocomplete="off" />
+      <button type="submit" class="btn btn-primary btn-sm">Send</button>
+    </form>
+  </div>
+
   <script src="supabase-config.js"></script>
   <script src="app.js"></script>
+  <script src="receptionist.js"></script>
 </body>
 </html>
